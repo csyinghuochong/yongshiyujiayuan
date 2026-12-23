@@ -16249,6 +16249,12 @@ public class Function_Rose {
     //改变自身衣服颜色(1:表示默认  2：标书觉醒  黄色)(Position = 0 表示全部改变 1表示身体 2表示头部)
     public void RoseModelChange(string showType,string nowYanSeID = "", bool ifShowModelUI = false,string Position="0",GameObject playerObj = null,string playerOcc = "1") {
 
+        //没有染色时使用默认外观(染色表没有对应ID时会读取到0)
+        if (string.IsNullOrEmpty(showType) || showType == "0")
+        {
+            showType = "1";
+        }
+
         //获取职业
         string occ = GetRoseOcc();
 
