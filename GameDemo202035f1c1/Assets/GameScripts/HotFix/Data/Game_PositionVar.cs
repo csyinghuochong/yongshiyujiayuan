@@ -1041,6 +1041,9 @@ public class Game_PositionVar : MonoBehaviour {
     }
 
 
+    //挂机验证开关(false:屏蔽 true:开启)
+    private static readonly bool OpenGuaJiYanZheng = false;
+
     private void addLinkTime() {
         string expTime = Game_PublicClassVar.Get_function_DataSet.DataSet_ReadData("DayLinkTime", "ID", Game_PublicClassVar.Get_wwwSet.RoseID, "RoseDayReward");
         if (expTime == "")
@@ -1050,6 +1053,11 @@ public class Game_PositionVar : MonoBehaviour {
         int linkTime = int.Parse(expTime) + 1;
         Game_PublicClassVar.Get_function_DataSet.DataSet_WriteData("DayLinkTime", linkTime.ToString(), "ID", Game_PublicClassVar.Get_wwwSet.RoseID, "RoseDayReward");
         Game_PublicClassVar.Get_function_DataSet.DataSet_SetXml("RoseDayReward");
+
+        //挂机验证已屏蔽,只累计在线时间,不弹出验证
+        if (!OpenGuaJiYanZheng) {
+            return;
+        }
 
         //每天开启超过5个小时开启验证
         if (linkTime >= 300) {
