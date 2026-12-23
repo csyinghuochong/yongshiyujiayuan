@@ -352,7 +352,7 @@ public class GamePlayerSet : MonoBehaviour {
         //显示角色武器
         string showWeaponID = Game_PublicClassVar.Get_function_DataSet.DataSet_ReadData("ItemMondel", "ID", EquipID, "Item_Template", playerObj.GetComponent<Player_Status>().OccType);
         //Debug.Log("showWeaponID = " + showWeaponID);
-        GameObject weaponObj = (GameObject)ResourcesManager.Instance.LoadUnitSync<GameObject>("3DModel/WeaponModel/" + showWeaponID);
+        GameObject weaponObj = Game_PublicClassVar.Get_function_Rose.LoadWeaponModel(showWeaponID);
         if (weaponObj == null)
         {
             playerObj.GetComponent<Player_Bone>().ZhanShi_WuQiObj_Base.SetActive(true);

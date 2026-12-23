@@ -14625,6 +14625,16 @@ public class Function_Rose {
         }
     }
 
+    //加载武器模型,没有配置专属模型的武器返回空(显示默认武器)
+    public GameObject LoadWeaponModel(string showWeaponID)
+    {
+        if (string.IsNullOrWhiteSpace(showWeaponID) || showWeaponID.Trim() == "0")
+        {
+            return null;
+        }
+        return ResourcesManager.Instance.LoadUnitSync<GameObject>("3DModel/WeaponModel/" + showWeaponID.Trim());
+    }
+
     //更换武器模型
     public void RoseWeaponModel(string showWeaponID) {
         
@@ -14654,12 +14664,7 @@ public class Function_Rose {
 
         //显示角色武器
         //GameObject weaponObj = (GameObject)ResourcesManager.Instance.LoadUnitSync<GameObject>("3DModel/WeaponModel/" + showWeaponID);
-        GameObject weaponObj = null;
-        if (!string.IsNullOrWhiteSpace(showWeaponID) && showWeaponID.Trim() != "0")
-        {
-            weaponObj = ResourcesManager.Instance.LoadUnitSync<GameObject>(
-                "3DModel/WeaponModel/" + showWeaponID.Trim());
-        }
+        GameObject weaponObj = LoadWeaponModel(showWeaponID);
         if (weaponObj == null)
         {
             Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.GetComponent<Rose_Status>().RoseWeaponBaseModel.SetActive(true);
@@ -14722,7 +14727,7 @@ public class Function_Rose {
         }
 
         //设置角色UI的武器模型
-        GameObject weaponObj = (GameObject)ResourcesManager.Instance.LoadUnitSync<GameObject>("3DModel/WeaponModel/" + showWeaponID);
+        GameObject weaponObj = LoadWeaponModel(showWeaponID);
         if (weaponObj == null)
         {
             Game_PublicClassVar.Get_game_PositionVar.OBJ_UI_Set.GetComponent<UI_Set>().Obj_ShowOtherPlayerWeapon_Model.SetActive(true);
