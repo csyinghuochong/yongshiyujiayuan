@@ -981,30 +981,26 @@ public class UI_GameSetting : MonoBehaviour {
         }
     }
 
-    //点击挂机按钮
+    //开始挂机
     public void Btn_OpenGuaJi() {
 
-
-        Rose_Status roseStatus = Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.GetComponent<Rose_Status>();
-
-        //判断等级
-        if (roseStatus.GetComponent<Rose_Proprety>().Rose_Lv < 20) {
-            Game_PublicClassVar.Get_function_UI.GameGirdHint_Front("等级达到20后才可以进行挂机!");
+        UI_FunctionOpen functionOpen = Game_PublicClassVar.Get_game_PositionVar.OBJ_UI_Set.GetComponent<UI_Set>().Obj_FunctionOpen.GetComponent<UI_FunctionOpen>();
+        if (Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.GetComponent<Rose_Status>().AutomaticGuaJiStatus)
+        {
+            Game_PublicClassVar.Get_function_UI.GameGirdHint_Front("当前正在挂机,请确保周围是怪物刷新点!");
+        }
+        else if (!functionOpen.StartGuaJi())
+        {
             return;
         }
 
-        if (roseStatus.AutomaticGuaJiStatus == false)
-        {
-            //Game_PublicClassVar.Get_function_UI.GameGirdHint_Front("开启挂机模式");
-            Game_PublicClassVar.Get_game_PositionVar.OBJ_UI_Set.GetComponent<UI_Set>().Obj_FunctionOpen.GetComponent<UI_FunctionOpen>().GuaJiBtn();
-            Obj_GuaJiSet.GetComponent<UI_GuaJiSetting>().Obj_GuaJiNumShowText.GetComponent<Text>().text = "取消挂机";
-        }
-        else {
-            //Game_PublicClassVar.Get_function_UI.GameGirdHint_Front("结束挂机模式");
-            Game_PublicClassVar.Get_game_PositionVar.OBJ_UI_Set.GetComponent<UI_Set>().Obj_FunctionOpen.GetComponent<UI_FunctionOpen>().GuaJiBtn();
-            Obj_GuaJiSet.GetComponent<UI_GuaJiSetting>().Obj_GuaJiNumShowText.GetComponent<Text>().text = "开始挂机";
-        }
+        //关闭设置界面
+        Btn_CloseUI();
+    }
 
+    //关闭挂机
+    public void Btn_StopGuaJi() {
+        Game_PublicClassVar.Get_game_PositionVar.OBJ_UI_Set.GetComponent<UI_Set>().Obj_FunctionOpen.GetComponent<UI_FunctionOpen>().StopGuaJi();
     }
 
 

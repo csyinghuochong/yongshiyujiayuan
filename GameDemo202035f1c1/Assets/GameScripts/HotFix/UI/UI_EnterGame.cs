@@ -460,6 +460,9 @@ public class UI_EnterGame : MonoBehaviour {
             Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.GetComponent<Rose_Status>().RoseFightStatus = false;
             Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.GetComponent<Rose_Status>().RoseFightMonsterActList.Clear();
             Game_PublicClassVar.Get_game_PositionVar.Obj_UI_FunctionOpen.GetComponent<UI_FunctionOpen>().TansuoRosePosiVec3 = Vector3.zero;
+
+            //切换地图时停止挂机
+            Game_PublicClassVar.Get_game_PositionVar.Obj_UI_FunctionOpen.GetComponent<UI_FunctionOpen>().StopGuaJi();
         }
 
         //Debug.Log("进入主界面！！！！！！！！！！！！！！！！！！！！！！！！");

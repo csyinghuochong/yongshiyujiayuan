@@ -203,6 +203,10 @@ public class UI_FunctionOpen : MonoBehaviour {
 
     void Start () {
 
+        //主界面挂机显示
+        Transform mainUITra = Game_PublicClassVar.Get_game_PositionVar.OBJ_UI_Set.GetComponent<UI_Set>().Obj_MainUI.transform;
+        Instantiate(ResourcesManager.Instance.LoadUGUISync<GameObject>("UISet/Other/UI_GuaJiShow"), mainUITra).transform.SetAsFirstSibling();
+
         //显示功能区域按钮是否隐藏
         if (Game_PublicClassVar.Get_wwwSet.IfHindMainBtn)
         {
@@ -556,6 +560,22 @@ public class UI_FunctionOpen : MonoBehaviour {
     }
 
 
+    //返回初始挂机点
+    private void GuaJiReturn(Rose_Status roseStatus)
+    {
+        //获取是否在初始点
+        float dis = Vector3.Distance(roseStatus.AutomaticGuaJiStatusInitPosi, roseStatus.gameObject.transform.position);
+        if (dis >= 1)
+        {
+            //返回初始挂机点
+            roseStatus.Move_Target_Position = roseStatus.AutomaticGuaJiStatusInitPosi;
+            roseStatus.Move_Target_Status = true;
+        }
+        else {
+            Game_PublicClassVar.Get_function_UI.GameGirdHint("附近没有怪物,等待刷新或选择新的挂机点！");
+        }
+    }
+
     //自动战斗
     public void AutomaticGuaJi()
     {
@@ -566,6 +586,16 @@ public class UI_FunctionOpen : MonoBehaviour {
 
         //角色状态
         Rose_Status roseStatus = Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.GetComponent<Rose_Status>();
+
+        //没有开启原地挂机时大范围自动寻怪,没有找到怪物时返回初始挂机点
+        if (!Rose_GuaJiSetting.IfRange)
+        {
+            if (!roseStatus.GetComponent<Rose_GuaJiXunGuai>().XunGuai())
+            {
+                GuaJiReturn(roseStatus);
+            }
+            return;
+        }
 
         //执行攻击
         AutomaticFight();
@@ -593,17 +623,7 @@ public class UI_FunctionOpen : MonoBehaviour {
 
         if (ifReturn)
         {
-            //获取是否在初始点
-            float dis = Vector3.Distance(roseStatus.AutomaticGuaJiStatusInitPosi, roseStatus.gameObject.transform.position);
-            if (dis >= 1)
-            {
-                //返回初始挂机点
-                roseStatus.Move_Target_Position = roseStatus.AutomaticGuaJiStatusInitPosi;
-                roseStatus.Move_Target_Status = true;
-            }
-            else {
-                Game_PublicClassVar.Get_function_UI.GameGirdHint("附近没有怪物,等待刷新或选择新的挂机点！");
-            }
+            GuaJiReturn(roseStatus);
         }
 
         /*
@@ -1325,10 +1345,45 @@ public class UI_FunctionOpen : MonoBehaviour {
         }
     }
 
+    //挂机按钮,开启或停止挂机
     public void GuaJiBtn() {
 
-        Rose_Status roseStatus = Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.GetComponent<Rose_Status>();
+        if (Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.GetComponent<Rose_Status>().AutomaticGuaJiStatus)
+        {
+            StopGuaJi();
+        }
+        else {
+            StartGuaJi();
+        }
+    }
 
+    //开始挂机,返回false表示当前不能挂机
+    public bool StartGuaJi() {
+
+        Rose_Status roseStatus = Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.GetComponent<Rose_Status>();
+        if (!Rose_GuaJiSetting.IfGuaJiMap())
+        {
+            Game_PublicClassVar.Get_function_UI.GameGirdHint_Front("当前地图不能挂机!");
+            return false;
+        }
+
+        string langStrHint = LanguageManager.Instance.LoadLocalizationHint("hint_112");
+        Game_PublicClassVar.Get_function_UI.GameGirdHint_Front(langStrHint);
+        //Game_PublicClassVar.Get_function_UI.GameGirdHint_Front("开启自动挂机！");
+        roseStatus.AutomaticGuaJiStatus = true;
+        //设置自己的坐标点
+        roseStatus.AutomaticGuaJiStatusInitPosi = Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.transform.position;
+
+        addGuaJiComponent<Rose_GuaJiSkill>(roseStatus.gameObject);          //按设置的顺序自动释放技能
+        addGuaJiComponent<Rose_GuaJiXunGuai>(roseStatus.gameObject);        //大范围自动寻怪
+        addGuaJiComponent<Rose_GuaJiItem>(roseStatus.gameObject);           //自动使用药剂和一键出售
+        return true;
+    }
+
+    //停止挂机
+    public void StopGuaJi() {
+
+        Rose_Status roseStatus = Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.GetComponent<Rose_Status>();
         if (roseStatus.AutomaticGuaJiStatus)
         {
             string langStrHint = LanguageManager.Instance.LoadLocalizationHint("hint_111");
@@ -1336,17 +1391,14 @@ public class UI_FunctionOpen : MonoBehaviour {
             //Game_PublicClassVar.Get_function_UI.GameGirdHint_Front("关闭自动挂机！");
             roseStatus.AutomaticGuaJiStatus = false;
         }
-        else {
+    }
 
-            string langStrHint = LanguageManager.Instance.LoadLocalizationHint("hint_112");
-            Game_PublicClassVar.Get_function_UI.GameGirdHint_Front(langStrHint);
-            //Game_PublicClassVar.Get_function_UI.GameGirdHint_Front("开启自动挂机！");
-            roseStatus.AutomaticGuaJiStatus = true;
-            //设置自己的坐标点
-            roseStatus.AutomaticGuaJiStatusInitPosi = Game_PublicClassVar.Get_game_PositionVar.Obj_Rose.transform.position;
-
+    private void addGuaJiComponent<T>(GameObject roseObj) where T : MonoBehaviour
+    {
+        if (roseObj.GetComponent<T>() == null)
+        {
+            roseObj.AddComponent<T>();
         }
-
     }
 
     //打开商城

@@ -1948,8 +1948,8 @@ public class Function_Rose {
 
 
 
-    //一键出售背包对应类型的道具
-    public void SellBagYiJianItemToMoney(string sellType)
+    //一键出售背包对应类型的道具(ifKeepGem为true时不出售镶嵌宝石的装备)
+    public void SellBagYiJianItemToMoney(string sellType, bool ifKeepGem = false)
     {
 
         for (int i = 1; i <= Game_PublicClassVar.Get_game_PositionVar.RoseBagMaxNum; i++)
@@ -1978,6 +1978,16 @@ public class Function_Rose {
                         if (ItemSubType != "5") {
                             ifSellStatus = false;
                         }
+                    }
+                }
+
+                //镶嵌宝石的装备不出售
+                if (ifSellStatus && ifKeepGem)
+                {
+                    string gemID = Game_PublicClassVar.Get_function_DataSet.DataSet_ReadData("GemID", "ID", spaceID, "RoseBag");
+                    if (gemID.Trim('0', ',') != "")
+                    {
+                        ifSellStatus = false;
                     }
                 }
 

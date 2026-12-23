@@ -2115,15 +2115,9 @@ public class Rose_Status : MonoBehaviour
 
         //自动挂机
         AutomaticActTimeSum = AutomaticActTimeSum + Time.deltaTime;
-        if (AutomaticGuaJiStatus && AutomaticActTimeSum >= 1)
+        //吟唱中不触发,否则移动会打断吟唱
+        if (AutomaticGuaJiStatus && AutomaticActTimeSum >= 1 && !RoseSingStatus)
         {
-
-            //判定当前挂机数量
-            if (AutomaticGuaJiNum >= 2000) {
-                AutomaticGuaJiStatus = false;
-                Game_PublicClassVar.Get_function_UI.GameGirdHint_Front("今日挂机数量已满!每日凌晨重置数量..");
-                return;
-            }
 
             AutomaticActTimeSum = 0;        //每秒触发一次
             if (Obj_ActTarget == null)
@@ -3373,6 +3367,60 @@ public class Rose_Status : MonoBehaviour
         float sizeFloat = actDistance * 0.15f;
         SkillRangeEffect.transform.localScale = new Vector3(sizeFloat, sizeFloat, 1);
 
+    }
+
+    //挂机时移动并攻击指定目标
+    public void GuaJiActTarget(GameObject targetObj)
+    {
+        if (Obj_ActTarget != targetObj)
+        {
+            Obj_ActTarget = targetObj;
+            targetObj.GetComponent<AI_1>().AI_Selected_Status = true;
+            Game_PublicClassVar.Get_game_PositionVar.UpdataSelectedStatus = true;       //开启更新怪物选中状态
+
+            //更新Boss血条显示
+            UI_BossHp bossHp = Game_PublicClassVar.Get_game_PositionVar.OBJ_UI_Set.GetComponent<UI_Set>().Obj_UI_BossHp.gameObject.GetComponent<UI_BossHp>();
+            if (Game_PublicClassVar.Get_function_DataSet.DataSet_ReadData("IfBoss", "ID", targetObj.GetComponent<AI_1>().AI_ID.ToString(), "Monster_Template") == "1")
+            {
+                bossHp.UpdataMonster = true;
+            }
+            else
+            {
+                bossHp.CloseStatus = true;
+            }
+        }
+
+        GuaJiMove(targetObj.transform.position);
+        roseMoveToAct = true;
+    }
+
+    //挂机时移动到指定位置
+    public void GuaJiMove(Vector3 targetPosi)
+    {
+        Move_Target_Position = targetPosi;
+        Move_Target_Status = true;
+        roseMoveToAct = false;
+        roseMoveDrop = false;
+        roseMoveNpc = false;
+        roseMoveGether = false;
+        this.transform.LookAt(new Vector3(targetPosi.x, this.transform.position.y, targetPosi.z));
+    }
+
+    //当前攻击目标是否在攻击范围内
+    public bool IfActTargetInRange()
+    {
+        if (Obj_ActTarget == null)
+        {
+            return false;
+        }
+
+        if (actDistance <= 0)
+        {
+            GetActDis();
+        }
+
+        //预留0.5的误差,防止怪物轻微移动导致判定不在范围内
+        return Vector3.Distance(Obj_ActTarget.transform.position, this.transform.position) <= actDistance + 0.5f;
     }
 
     //获取攻击距离

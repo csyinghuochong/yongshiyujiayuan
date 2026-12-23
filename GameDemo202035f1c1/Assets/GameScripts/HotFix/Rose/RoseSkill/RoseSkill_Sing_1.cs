@@ -63,6 +63,9 @@ public class RoseSkill_Sing_1 : MonoBehaviour
 
     private bool beginUpdate;
 
+    public bool IfUseSkillNow { get { return beginUpdate || IfSkillSelect; } }      //技能是否正在选择区域或释放中
+    public bool IfSkillRunningNow { get { return IsSkillRunning; } }                //技能是否运行中(可手动取消的技能)
+
     // Use this for initialization
     void Start()
     {
