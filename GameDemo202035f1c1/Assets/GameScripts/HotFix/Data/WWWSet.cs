@@ -383,8 +383,12 @@ public class WWWSet:MonoBehaviour{
         //默认设置语言
         PlayerPrefs.SetString("GameLanguageType", "0");         //0表示中文 1表示英文个
 
-        //默认设置是否谷歌
-        IfGooglePay = false;                                    //此值为谷歌服,false为国服
+        //默认设置是否谷歌(打包时添加Google宏即为谷歌服)
+#if Google
+        IfGooglePay = true;                                     //谷歌服
+#else
+        IfGooglePay = false;                                    //国服
+#endif
         if (IfGooglePay) {
             PlayerPrefs.SetString("GameLanguageType", "1");     //0表示中文 1表示英文
         }
