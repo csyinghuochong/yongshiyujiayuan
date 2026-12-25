@@ -46,9 +46,8 @@ public class UI_ZhangJie : MonoBehaviour {
             UI_ZhangJieNo.SetActive(true);
         }
 
-        string nowLanguage = PlayerPrefs.GetString("GameLanguageType");     //0表示中文 1表示英文
         string pathStr = "GameUI";
-        if (nowLanguage == "1") {
+        if (LanguageManager.Instance.IsEnglish) {
             pathStr = "GameUI_EN";
         }
         object obj = ResourcesManager.Instance.LoadIconSync<Sprite>(pathStr + "/Back/ZhangJie_" + ZhangJieID);

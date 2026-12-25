@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Cysharp.Threading.Tasks;
 using I2.Loc;
 using Substance.Game;
 using UnityEngine;
@@ -38,9 +37,16 @@ public class LanguageManager
 
     public string CurrentLanguage;
 
+    //当前是否英文
+    public bool IsEnglish => CurrentLanguage == LanguageType.English;
+
     public void OnInitL2Localization()
     {
+#if Google
+        DefaultLanguage = GetSystemLanguage();
+#else
         DefaultLanguage = PlayerPrefs.GetString("Localization", LanguageType.Chinese);
+#endif
 
         GameObject go = UnityEngine.Object.Instantiate(new GameObject());
         UnityEngine.Object.DontDestroyOnLoad(go);
@@ -59,13 +65,27 @@ public class LanguageManager
             else
             {
                 LanguageSourceData.Awake();
-                LoadLanguage(DefaultLanguage, true).Forget();
+                LoadLanguage(DefaultLanguage, true);
             }
         }
         else
         {
             LanguageSourceData.Awake();
-            LoadLanguage(DefaultLanguage, true).Forget();
+            LoadLanguage(DefaultLanguage, true);
+        }
+    }
+
+    //根据系统语言获取游戏语言(谷歌服使用):中文系统用中文,其他一律默认英文
+    public static string GetSystemLanguage()
+    {
+        switch (Application.systemLanguage)
+        {
+            case SystemLanguage.Chinese:
+            case SystemLanguage.ChineseSimplified:
+            case SystemLanguage.ChineseTraditional:
+                return LanguageType.Chinese;
+            default:
+                return LanguageType.English;
         }
     }
 
@@ -91,8 +111,7 @@ public class LanguageManager
         {
             if (load)
             {
-                LoadLanguage(language, true).Forget();
-                return true;
+                return LoadLanguage(language, true);
             }
 
             Log.Error($"当前没有这个语言无法切换到此语言 {language}");
@@ -111,30 +130,30 @@ public class LanguageManager
     }
 
     //根据需求可提前加载语言
-    public async UniTask LoadLanguage(string language, bool setCurrent = false)
+    public bool LoadLanguage(string language, bool setCurrent = false)
     {
         if (Define.IsEditor)
         {
             if (!UseRuntimeModule)
             {
                 Log.Error($"禁止在此模式下 动态加载语言 {language}");
-                return;
+                return false;
             }
         }
 
         if (CheckLanguage(language))
         {
             Log.Error($"当前语言已存在 请勿重复加载 {language}");
-            return;
+            return false;
         }
 
         var assetName = GetLanguageAssetName(language);
 
-        var assetTextAsset = await ResourcesManager.Instance.LoadAssetAsync<TextAsset>(assetName);
+        var assetTextAsset = ResourcesManager.Instance.LoadAssetSync<TextAsset>(assetName);
         if (assetTextAsset == null)
         {
             Log.Error($"没有加载到目标语言资源 {language}");
-            return;
+            return false;
         }
 
         Debug.Log($"加载语言成功 {language}");
@@ -147,6 +166,7 @@ public class LanguageManager
 
         //语言加载完毕后就可以释放资源了
         // YIUILoadHelper.Release(assetTextAsset);
+        return true;
     }
 
     private string GetLanguageAssetName(string language)
@@ -156,6 +176,10 @@ public class LanguageManager
 
     private void UseLocalizationCSV(string text, bool isLocalizeAll = false)
     {
+#if Google
+        //语言包是CRLF换行时,插件读出的语言名会带\r(如"English\r"),导致匹配不到语言,先统一换行
+        text = text.Replace("\r\n", "\n");
+#endif
         LanguageSourceData.Import_CSV(string.Empty, text, eSpreadsheetUpdateMode.Replace, ',');
         if (isLocalizeAll)
         {

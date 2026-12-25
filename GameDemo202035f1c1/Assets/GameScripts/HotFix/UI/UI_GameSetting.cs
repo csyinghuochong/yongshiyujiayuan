@@ -156,29 +156,8 @@ public class UI_GameSetting : MonoBehaviour {
         }
 
         //显示语言
-        Obj_Language_0.SetActive(false);
-        Obj_Language_1.SetActive(false);
-
-        //初始化设置语言
-        string typeStr = PlayerPrefs.GetString("GameLanguageType");
-        if (typeStr == "")
-        {
-            typeStr = "0";          //初始化0是中文，1是英文
-        }
-
-        //设置本地语言类型
-        switch (typeStr)
-        {
-            case "0":
-                //设置中文
-                Obj_Language_0.SetActive(true);
-                break;
-
-            case "1":
-                //设置英文
-                Obj_Language_1.SetActive(true);
-                break;
-        }
+        Obj_Language_0.SetActive(!LanguageManager.Instance.IsEnglish);
+        Obj_Language_1.SetActive(LanguageManager.Instance.IsEnglish);
 
 
         //设置本地语言类型
@@ -919,11 +898,6 @@ public class UI_GameSetting : MonoBehaviour {
     public void SetLanguage(string langType)
     {
 
-        string typeStr = PlayerPrefs.GetString("GameLanguageType");
-        if (typeStr == "") {
-            typeStr = "0";
-        }
-
         Obj_Language_0.SetActive(false);
         Obj_Language_1.SetActive(false);
 
@@ -931,14 +905,12 @@ public class UI_GameSetting : MonoBehaviour {
             //切换中文
             case "0":
                 LanguageManager.Instance.SetLanguage("Chinese");
-                PlayerPrefs.SetString("GameLanguageType","0");
                 Obj_Language_0.SetActive(true);
                 break;
 
             //切换英文
             case "1":
                 LanguageManager.Instance.SetLanguage("English");
-                PlayerPrefs.SetString("GameLanguageType", "1");
                 Obj_Language_1.SetActive(true);
                 break;
         }
@@ -951,13 +923,7 @@ public class UI_GameSetting : MonoBehaviour {
 
     public void IfShowYinSiBtn() {
 
-        if (PlayerPrefs.GetString("GameLanguageType") == "0")
-        {
-            Obj_BtnYinSi.SetActive(false);
-        }
-        else {
-            Obj_BtnYinSi.SetActive(true);
-        }
+        Obj_BtnYinSi.SetActive(LanguageManager.Instance.IsEnglish);
     }
 
     public void GameHuaMian(string langType)

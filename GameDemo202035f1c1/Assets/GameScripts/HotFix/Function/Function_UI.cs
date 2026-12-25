@@ -3186,10 +3186,7 @@ public class Function_UI
         Game_PublicClassVar.Get_game_PositionVar.OBJ_UI_Set.GetComponent<UI_Set>().Obj_UIGameNanDu_Img2_EN.SetActive(false);
         Game_PublicClassVar.Get_game_PositionVar.OBJ_UI_Set.GetComponent<UI_Set>().Obj_UIGameNanDu_Img3_EN.SetActive(false);
 
-        bool ifEN = false;
-        if (PlayerPrefs.GetString("GameLanguageType") == "1") {
-            ifEN = true;
-        }
+        bool ifEN = LanguageManager.Instance.IsEnglish;
 
         //设置难度
         if (ifEN == false)

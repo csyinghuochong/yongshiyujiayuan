@@ -380,18 +380,12 @@ public class WWWSet:MonoBehaviour{
         xmlVersion = 557;                                       //只要此值比之前存储的值大就会覆盖XML数据（角色数据不会覆盖）
         WorldLv = 20;                                           //默认世界等级
 
-        //默认设置语言
-        PlayerPrefs.SetString("GameLanguageType", "0");         //0表示中文 1表示英文个
-
         //默认设置是否谷歌(打包时添加Google宏即为谷歌服)
 #if Google
         IfGooglePay = true;                                     //谷歌服
 #else
         IfGooglePay = false;                                    //国服
 #endif
-        if (IfGooglePay) {
-            PlayerPrefs.SetString("GameLanguageType", "1");     //0表示中文 1表示英文
-        }
 
         int xmlVersionNum = PlayerPrefs.GetInt("XmlVersionNum_WeiJing2");
         if (xmlVersion > xmlVersionNum)
@@ -433,28 +427,6 @@ public class WWWSet:MonoBehaviour{
 
         //展示公告
         //Show_GameGongGao("本次篝火测试须知！\n1.本次篝火测试需要联网才可以进入游戏！(正式测试后单机也可以进入游戏!)\n2.本次篝火测试时间为11.30-12.7日,期间可以正常登陆游戏,此时间超过后将无法登陆游戏,但是游戏存档会予以保留。");
-
-        //初始化设置语言
-        string typeStr = PlayerPrefs.GetString("GameLanguageType");
-        if (typeStr == "")
-        {
-            typeStr = "0";          //初始化0是中文，1是英文
-        }
-
-        //设置本地语言类型
-        switch (typeStr) {
-            case "0":
-                //设置中文
-                LanguageManager.Instance.SetLanguage("Chinese");
-                Debug.Log("默认中文版本");
-                break;
-
-            case "1":
-                //设置英文
-                LanguageManager.Instance.SetLanguage("English");
-                Debug.Log("默认英文版本");
-                break;
-        }
 
         //初始化报错验证
         PlayerPrefs.GetString("RootStatusError","0");

@@ -4434,7 +4434,7 @@ public class GameLinkServer : MonoBehaviour {
             case 10001021:
                 Debug.Log("AAAAAAAAAAAAAAAAA");
                 shebeiID = SystemInfo.deviceUniqueIdentifier;
-                string typeStr = PlayerPrefs.GetString("GameLanguageType");
+                string typeStr = LanguageManager.Instance.IsEnglish ? "1" : "0";      //0表示中文 1表示英文
                 proComStr_4 = new Pro_ComStr_4() { str_1 = typeStr, str_2 = "", str_3 = "", str_4 = "" };
                 ProtoBuf.Serializer.Serialize<Pro_ComStr_4>(ms, proComStr_4);
                 break;

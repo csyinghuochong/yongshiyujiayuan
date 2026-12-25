@@ -293,7 +293,7 @@ public class UI_StartGame : MonoBehaviour {
                         break;
                 }
 
-                if (PlayerPrefs.GetString("GameLanguageType") == "1")
+                if (LanguageManager.Instance.IsEnglish)
                 {
                     createName = "Little adventurer";
                 }
