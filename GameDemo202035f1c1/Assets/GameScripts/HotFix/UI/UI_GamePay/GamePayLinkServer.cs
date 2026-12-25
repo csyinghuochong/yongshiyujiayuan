@@ -338,7 +338,11 @@ public class GamePayLinkServer : MonoBehaviour {
             if (Game_PublicClassVar.Get_wwwSet.IfGooglePay)
             {
                 //国外服务器
-                serverIP = "47.88.26.105";
+                //serverIP = "47.88.26.105";
+                //serverPort = 30001;
+
+                //谷歌包暂时使用国服服务器
+                serverIP = "molongbanhao.weijinggame.com";
                 serverPort = 30001;
             }
             else
