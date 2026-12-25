@@ -290,7 +290,7 @@ public class UI_Set : MonoBehaviour {
 
         //判断当前奖励是否已经领取
         string ShiMingRewardStr = Game_PublicClassVar.Get_function_DataSet.DataSet_ReadData("ShiMingReward", "ID", Game_PublicClassVar.Get_wwwSet.RoseID, "RoseConfig");
-        if (ShiMingRewardStr == "" || ShiMingRewardStr == "0")
+        if ((ShiMingRewardStr == "" || ShiMingRewardStr == "0") && !Game_PublicClassVar.Get_wwwSet.IfGooglePay)
         {
             Obj_ShiMingBtn.SetActive(true);
         }

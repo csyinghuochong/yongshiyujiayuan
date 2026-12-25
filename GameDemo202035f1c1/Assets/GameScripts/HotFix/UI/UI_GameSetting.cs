@@ -217,6 +217,11 @@ public class UI_GameSetting : MonoBehaviour {
             ObjBtn_RenZheng.SetActive(false);
         }
 
+        //谷歌服不需要实名认证
+        if (Game_PublicClassVar.Get_wwwSet.IfGooglePay) {
+            ObjBtn_RenZheng.SetActive(false);
+        }
+
     }
 	
 	// Update is called once per frame

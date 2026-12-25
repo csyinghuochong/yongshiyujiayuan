@@ -53,6 +53,14 @@ public class UI_StartGameFunc : MonoBehaviour {
             Obj_BtnFindBtn.SetActive(false);
         }
 
+        //谷歌服不需要实名认证(找回角色依赖身份证信息,一并隐藏)
+        if (Game_PublicClassVar.Get_wwwSet.IfGooglePay)
+        {
+            Obj_FangChenMiBtn.SetActive(false);
+            Obj_FangChenMiBtn2.SetActive(false);
+            Obj_BtnFindBtn.SetActive(false);
+        }
+
         // //打开隐私协议
         // if (PlayerPrefs.GetString(YinSi.PlayerPrefsYinSi) != YinSi.YinSiValue)
         // {

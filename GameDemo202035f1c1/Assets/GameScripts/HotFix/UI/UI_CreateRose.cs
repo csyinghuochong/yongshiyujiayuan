@@ -106,7 +106,7 @@ public class UI_CreateRose : MonoBehaviour {
 
         returnNoRoseStr = "点击创建角色";
 
-        Btn_RenZheng.SetActive(!EventHandle.IsHuiWeiChannel());
+        Btn_RenZheng.SetActive(!EventHandle.IsHuiWeiChannel() && !Game_PublicClassVar.Get_wwwSet.IfGooglePay);
 
         Game_PublicClassVar.gameServerObj.Obj_ServerEnterName = Obj_CreatRoseEneterServerName;
 

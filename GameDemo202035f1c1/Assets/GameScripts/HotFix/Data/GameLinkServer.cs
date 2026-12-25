@@ -1131,7 +1131,11 @@ public class GameLinkServer : MonoBehaviour {
                 //跨线程调用(跨线程调用的值不能传出)
                 MainTaskProcessor.AppendOneAction(new TaskUnit(() =>
                 {
-                    QiangZhiShiMingStatus = true;
+                    //谷歌服不需要实名认证
+                    if (!Game_PublicClassVar.Get_wwwSet.IfGooglePay)
+                    {
+                        QiangZhiShiMingStatus = true;
+                    }
                 }));
 
                 break;

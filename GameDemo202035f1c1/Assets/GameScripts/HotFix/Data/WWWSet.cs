@@ -1325,13 +1325,13 @@ public class WWWSet:MonoBehaviour{
 
                     //防沉迷认证
                     int nowYearNum = PlayerPrefs.GetInt("FangChenMi_Year");
-                    if (nowYearNum <= 17) {
+                    if (nowYearNum <= 17 && !IfGooglePay) {      //谷歌服不需要实名认证
                         IfWeiChengNianStatus = true;
                     }
 
                     //表示游客登录
                     string shenfenIDStr = PlayerPrefs.GetString("FangChenMi_ID");
-                    if (shenfenIDStr.Length <= 5)
+                    if (shenfenIDStr.Length <= 5 && !IfGooglePay)
                     {
                         IfYouKeStatus = true;
                     }
