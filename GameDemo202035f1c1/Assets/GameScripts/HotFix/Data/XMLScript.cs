@@ -245,7 +245,8 @@ public class XMLScript
                 XmlDocument xmlDoc = new XmlDocument();
                 //Debug.Log("2");
                 //Debug.Log("www.text = " + www.text);
-                xmlDoc.LoadXml(www.text);
+                //Bundle里的配置都是加密的,解密后再写入本地
+                xmlDoc.LoadXml(ReadCostKey(www));
                 //Debug.Log("3");
                 //创建子目录文件夹
                 string path = FilePath.Substring(0, FilePath.LastIndexOf("/"));
@@ -853,54 +854,29 @@ public class XMLScript
 
         //string sourceFile = filePath;
         //string[] destFileArr = filePath.Split('.');
-        string destFile = Application.persistentDataPath + "/GameData/Xml/Set_Xml/" + "/" + "SetXmlLinShiJieMi." + "xml";
-
-        //Debug.Log("destFile = " + destFile);
-        //Debug.Log("www =  " + www.text);
-        //如果文件存在需要删除文件
-        if (File.Exists(destFile)) {
-            File.Delete(destFile);
-        }
-
         //转换对应密匙到字节
         byte[] btKey = Encoding.Default.GetBytes(Key);
         byte[] btIV = Encoding.Default.GetBytes(IV);
 
         //声明一个加密类
         DESCryptoServiceProvider des = new DESCryptoServiceProvider();
-        //打开一个文件，将文件的内容读入一个字符串，然后关闭该文件
-        //byte[] btFile = File.ReadAllBytes(sourceFile);
-        byte[] btFile = www.bytes;
-        //byte[] btFile = System.Text.Encoding.Default.GetBytes(AddText);
 
-        using (FileStream fs = new FileStream(destFile, FileMode.Create, FileAccess.Write))
+        byte[] btFile = www.bytes;
+
+        //直接在内存中解密,不生成临时文件
+        MemoryStream ms = new MemoryStream();
+        using (CryptoStream cs = new CryptoStream(ms, des.CreateDecryptor(btKey, btIV), CryptoStreamMode.Write))
         {
-            try
-            {
-                using (CryptoStream cs = new CryptoStream(fs, des.CreateDecryptor(btKey, btIV), CryptoStreamMode.Write))
-                {
-                    cs.Write(btFile, 0, btFile.Length);
-                    //string jiemiStr111 = System.Text.Encoding.Default.GetString(btFile);
-                    //Debug.Log("jiemiStr111 = " + jiemiStr111);
-                    cs.FlushFinalBlock();
-                }
-            }
-            catch
-            {
-                throw;
-            }
-            finally
-            {
-                fs.Close();
-            }
+            cs.Write(btFile, 0, btFile.Length);
+            cs.FlushFinalBlock();
         }
 
-        //返回解密后的字符串
-        string jiemiStr = File.ReadAllText(destFile);
-        //string jiemiStr = System.Text.Encoding.Default.GetString(btFile);
-        //Debug.Log("jiemiStr = " + jiemiStr);
-        //删除解密后的文件
-        File.Delete(destFile);
+        //返回解密后的字符串(去掉文件开头的BOM)
+        string jiemiStr = Encoding.UTF8.GetString(ms.ToArray());
+        if (jiemiStr.Length > 0 && jiemiStr[0] == '\uFEFF')
+        {
+            jiemiStr = jiemiStr.Substring(1);
+        }
         return jiemiStr;
     }
 

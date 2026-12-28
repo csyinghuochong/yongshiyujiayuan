@@ -353,13 +353,13 @@ public class WWWSet:MonoBehaviour{
 
         if (Define.IsEditor)
         {
-            IfAddKey = false; //默认False不加密文件
+            IfAddKey = false; //本地存档是否加密,编辑器下不加密方便查看(Bundle配置始终是加密的)
             IfUpdateWorldTime = false; //关闭此选项,不会链接网络 要不会卡
             TiaoShiStatus = false; //开启调试状态,正式打包要关闭此状态(打包调整为:False)
         }
         else
         {
-            IfAddKey = true; //默认False不加密文件
+            IfAddKey = true; //本地存档是否加密
             IfUpdateWorldTime = true; //关闭此选项,不会链接网络 要不会卡
             TiaoShiStatus = false; //调试状态
         }

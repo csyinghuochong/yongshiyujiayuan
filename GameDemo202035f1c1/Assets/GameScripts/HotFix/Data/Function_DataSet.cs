@@ -1374,8 +1374,8 @@ public class Function_DataSet{
     private DataTable XmlTextToDataTable(TextAsset www, string tableName,bool NoKeyXml = false) {
 
         string xmlText = www.text;
-        //如果为加密则先解密
-        if (Game_PublicClassVar.Get_wwwSet.IfAddKey&& NoKeyXml==false) {
+        //Bundle里的配置都是加密的,需要先解密
+        if (NoKeyXml==false) {
             //Debug.Log("解锁名称:" + tableName);
             xmlText = Game_PublicClassVar.Get_xmlScript.ReadCostKey(www);
         }

@@ -45,12 +45,13 @@ public class EditeScript : MonoBehaviour {
         Process.Start(new ProcessStartInfo(targetFolder) { UseShellExecute = true });
     }
     
+    //复制配置到Bundle并加密,编辑器和真机读取的都是加密后的配置
     [MenuItem("Tools/复制配置到Bundle")]
     public static void CopyAllConfig()
     {
         Debug.Log("复制配置到Bundle！");
 
-        // 复制 Get_Xml 目录下所有文件
+        // 加密 Get_Xml 目录下所有文件
         string getXmlSrc = Path.Combine(XmlPath_YuanShi, "Get_Xml");
         DirectoryInfo getRoot = new DirectoryInfo(getXmlSrc);
         if (getRoot.Exists)
@@ -67,8 +68,8 @@ public class EditeScript : MonoBehaviour {
 
                 string fileName = getFiles[i].Name;
                 string destPath = Path.Combine(XmlPath_JM, "Get_Xml", fileName);
-                Debug.Log("复制文件：" + destPath);
-                CopyOneFile(nowFilePath, destPath);
+                Debug.Log("生成加密文件：" + destPath);
+                setKey(nowFilePath, destPath);
             }
         }
         else
@@ -76,13 +77,13 @@ public class EditeScript : MonoBehaviour {
             Debug.LogWarning("Get_Xml 目录不存在：" + getXmlSrc);
         }
 
-        // 复制 Set_Xml 顶层的 GameCreate.xml
+        // 复制 Set_Xml 顶层的 GameCreate.xml（明码配置,不加密）
         CopyOneFile(
             Path.Combine(XmlPath_YuanShi, "Set_Xml", "GameCreate.xml"),
             Path.Combine(XmlPath_JM, "Set_Xml", "GameCreate.xml")
         );
 
-        // 复制 Set_Xml 子目录下所有文件
+        // 加密 Set_Xml 子目录下所有文件
         string setStr = "10001";
         string[] setStrList = setStr.Split(';');
         for (int z = 0; z < setStrList.Length; z++)
@@ -112,89 +113,21 @@ public class EditeScript : MonoBehaviour {
 
                 string fileName = files[i].Name;
                 string destPath = Path.Combine(destDir, fileName);
-                Debug.Log("复制文件：" + destPath);
-                CopyOneFile(nowFilePath, destPath);
+                // GameConfig和GameCreate是明码配置,直接复制
+                if (fileName.Contains("GameConfig") || fileName.Contains("GameCreate"))
+                {
+                    CopyOneFile(nowFilePath, destPath);
+                }
+                else
+                {
+                    Debug.Log("生成加密文件：" + destPath);
+                    setKey(nowFilePath, destPath);
+                }
             }
         }
 
         Debug.Log("复制完成！");
         AssetDatabase.Refresh();
-    }
-
-    [MenuItem("Tools/加密工具GetXml")]
-    public static void XmlJiaMi() {
-        Debug.Log("加密！");
-        
-        string path = Path.Combine(XmlPath_YuanShi, "Get_Xml");
-        Debug.Log("path = " + path);
-        //string path_ChuShi = XmlPath_JM + "\\Get_Xml\\";
-        DirectoryInfo root = new DirectoryInfo(path);
-        FileInfo[] files = root.GetFiles();
-        //去掉结尾是.meta的文件
-        for (int i = 0; i < files.Length; i++) {
-            string nowFilePath = files[i].ToString();
-            string chuShiFilePath = files[i].ToString();
-            if (nowFilePath.Substring(nowFilePath.Length - 4, 4) == "meta")
-            {
-                Debug.Log("发现meta文件！");
-            }
-            else {
-                //获取文件名称
-                string fileName = files[i].Name;
-                //进行文件加密
-                string jiamiFileName = Path.Combine(XmlPath_JM, "Get_Xml", fileName);
-                Debug.Log("生成加密文件：" + jiamiFileName);
-                setKey(nowFilePath, jiamiFileName);
-            }
-        }
-    }
-
-    [MenuItem("Tools/加密工具SetXml")]
-    public static void XmlJiaMi_SetXml()
-    {
-        Debug.Log("加密！");
-        //复制不加密的整体配置文件
-        CopyOneFile(
-            Path.Combine(XmlPath_YuanShi, "Set_Xml", "GameCreate.xml"),
-            Path.Combine(XmlPath_JM, "Set_Xml", "GameCreate.xml")
-        );
-
-        //文件名路径
-        string setStr = "10001";
-        string[] setStrList = setStr.Split(';');
-        for (int z = 0; z < setStrList.Length; z++) {
-            string path = Path.Combine(XmlPath_YuanShi, "Set_Xml", setStrList[z]);
-            //string path_ChuShi = XmlPath_JM + "\\Set_Xml\\" + setStrList[z] + "\\";
-            DirectoryInfo root = new DirectoryInfo(path);
-            FileInfo[] files = root.GetFiles();
-            //去掉结尾是.meta的文件
-            for (int i = 0; i < files.Length; i++)
-            {
-                string nowFilePath = files[i].ToString();
-                if (nowFilePath.Substring(nowFilePath.Length - 4, 4) == "meta" || nowFilePath.Contains("GameConfig") || nowFilePath.Contains("GameCreate"))
-                {
-                    Debug.Log("发现meta文件！");
-                    //直接复制文件,这俩文件是明码配置
-                    if (nowFilePath.Contains("GameConfig") || nowFilePath.Contains("GameCreate")) {
-                        //获取文件名称
-                        string fileName = files[i].Name;
-                        //进行文件加密
-                        string jiamiFileName = Path.Combine(XmlPath_JM, "Set_Xml", setStrList[z], fileName);
-                        Debug.Log("生成加密文件：" + jiamiFileName);
-                        CopyOneFile(nowFilePath,jiamiFileName);
-                    }
-                }
-                else
-                {
-                    //获取文件名称
-                    string fileName = files[i].Name;
-                    //进行文件加密
-                    string jiamiFileName = Path.Combine(XmlPath_JM, "Set_Xml", setStrList[z], fileName);
-                    Debug.Log("生成加密文件：" + jiamiFileName);
-                    setKey(nowFilePath, jiamiFileName);
-                }
-            }
-        }
     }
 
     //复制一个指定的文件
