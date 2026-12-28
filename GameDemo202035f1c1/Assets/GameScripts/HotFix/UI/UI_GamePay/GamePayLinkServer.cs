@@ -195,70 +195,21 @@ public class GamePayLinkServer : MonoBehaviour {
                                 break;
 
 
-                            //发送道具的时候调用
+                            //谷歌订单验证通过  参数：协议号,商品ID,订单号
                             case "GooglePay":
-                                Debug.Log("收到Send收到Send收到Send收到Send");
-                                //执行对应充值
-                                payStr = msgStrList[i].Substring(10, msgStrList[i].Length - 10);
-                                //替换字符,因为在发送数据时；为发送信息间隔符
-                                payStr = payStr.Replace('@', ';');
-                                string[] payList = payStr.Split(',');
-                                Debug.Log("收到消息payStr = " + payStr);
-
-                                //跨线程调用(跨线程调用的值不能传出)
-                                MainTaskProcessor.AppendOneAction(new TaskUnit(() =>
-                                {
-
-                                    string payValue = "0";
-                                    switch (payList[0]) {
-                                        case "paytest3":
-                                            payValue = "6";
-                                            break;
-                                        case "pay_1":
-                                            payValue = "6";
-                                            break;
-                                        case "pay_2":
-                                            payValue = "30";
-                                            break;
-                                        case "pay_3":
-                                            payValue = "50";
-                                            break;
-                                        case "pay_4":
-                                            payValue = "98";
-                                            break;
-                                        case "pay_5":
-                                            payValue = "198";
-                                            break;
-                                        case "pay_6":
-                                            payValue = "298";
-                                            break;
-                                        case "pay_7":
-                                            payValue = "488";
-                                            break;
-                                        case "pay_8":
-                                            payValue = "648";
-                                            break;
-                                    }
-
-                                    Game_PublicClassVar.Get_game_PositionVar.PayStr = "1;支付成功";
-                                    Game_PublicClassVar.Get_game_PositionVar.PayDingDanIDNow = payList[0];
-                                    Game_PublicClassVar.Get_function_Rose.GamePay(payValue, payList[0]);
-
-                                    //Debug.Log("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
-                                    //Game_PublicClassVar.Get_game_PositionVar.OnPayResultReturn(payStr);
-                                    //Debug.Log("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm");
-                                }));
-
-                                
-                                //sendStr = msgStrList[i].Substring(8, msgStrList[i].Length - 8);
-                                //string[] sendStrList = sendStr.Split('@');
-
-                                //消息协议 SendProps,会话ID/订单号，道具ID,数量...(道具实体)
-                                sendMsg = "GetPay" + "," + payList[1];
-                                SendToServer(sendMsg);
-                                
-
+                                this.GetComponent<GooglePay>().OnServerSuccess(msgList[1], msgList[2]);
                                 break;
+
+                            //谷歌订单之前已经发放过  参数：协议号,商品ID,订单号
+                            case "GooglePayDone":
+                                this.GetComponent<GooglePay>().OnServerDone(msgList[1], msgList[2]);
+                                break;
+
+                            //谷歌订单验证失败  参数：协议号,商品ID,原因
+                            case "GooglePayError":
+                                this.GetComponent<GooglePay>().OnServerError(msgList[1], msgList[2]);
+                                break;
+
                             default:
                                 break;
                         }
@@ -433,9 +384,6 @@ public class GamePayLinkServer : MonoBehaviour {
             catch (Exception ex) {
                 Debug.Log("发送数据报错: ex = " + ex);
             }
-
-            sendThread.Abort();//中止线程
-
         });
         sendThread.Start();
     }

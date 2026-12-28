@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Purchasing;
 using UnityEngine.Purchasing.Security;
-using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 
 public class GooglePay : MonoBehaviour, IStoreListener
@@ -13,15 +13,21 @@ public class GooglePay : MonoBehaviour, IStoreListener
     private IExtensionProvider mExtensionProvider;
     ConfigurationBuilder builder;
 
-    //private string consumeable = "product1";
+    private const string GrantedKey = "GooglePayGrantedOrder";      //本机已经发过钻石的订单
+    private const float ResendTime = 10f;                           //没有收到服务器结果时的重发间隔
 
-    //private string consumeable = "android.test.purchased";
-    //private string consumeable = "paytest1";
-    private string consumeable = "android.test.purchased";
-    private string consumeable_1 = "paytest3";
-    private string consumeable_2 = "paytest2";
+    private bool isInitializing;        //正在初始化支付,等待谷歌商店返回
 
-    //public string NowPayStr;
+    //已付款但还没有发钻石的订单,key为商品ID
+    private Dictionary<string, PendingOrder> pendingOrders = new Dictionary<string, PendingOrder>();
+    private float resendTimeSum;
+
+    private class PendingOrder
+    {
+        public Product product;
+        public string orderID;      //谷歌订单号,促销码等订单没有订单号
+        public string sendStr;      //提交给服务器的消息
+    }
 
     void Start()
     {
@@ -39,6 +45,18 @@ public class GooglePay : MonoBehaviour, IStoreListener
         }
     }
 
+    void Update()
+    {
+        if (pendingOrders.Count == 0)
+            return;
+
+        resendTimeSum = resendTimeSum + Time.deltaTime;
+        if (resendTimeSum >= ResendTime)
+        {
+            SendAllPending();
+        }
+    }
+
 
     //初始化
     public void InitPurchasing()
@@ -52,12 +70,6 @@ public class GooglePay : MonoBehaviour, IStoreListener
         }
 
         builder = ConfigurationBuilder.Instance(StandardPurchasingModule.Instance());
-        //builder.AddProduct(consumeable, ProductType.NonConsumable);
-
-        builder.AddProduct(consumeable, ProductType.Consumable);
-        builder.AddProduct(consumeable_1, ProductType.Consumable);
-        builder.AddProduct(consumeable_2, ProductType.Consumable);
-
         builder.AddProduct("pay_1", ProductType.Consumable);
         builder.AddProduct("pay_2", ProductType.Consumable);
         builder.AddProduct("pay_3", ProductType.Consumable);
@@ -67,6 +79,7 @@ public class GooglePay : MonoBehaviour, IStoreListener
         builder.AddProduct("pay_7", ProductType.Consumable);
         builder.AddProduct("pay_8", ProductType.Consumable);
 
+        isInitializing = true;
         UnityPurchasing.Initialize(this, builder);
 #endif
     }
@@ -77,8 +90,16 @@ public class GooglePay : MonoBehaviour, IStoreListener
     {
         try
         {
-            //payStr = "paytest3";
             Debug.Log("点击购买道具链接..." + payStr);
+
+            //上一笔同样的商品还没有到账,先处理完才能再次购买
+            if (pendingOrders.ContainsKey(payStr))
+            {
+                ShowPayBusyHint();
+                SendAllPending();
+                return;
+            }
+
             if (IsInitialized())
             {
                 Debug.Log("点击购买道具链接22222...");
@@ -92,12 +113,20 @@ public class GooglePay : MonoBehaviour, IStoreListener
                 }
                 else
                 {
-                    Debug.Log("fail");
+                    Debug.LogWarning("谷歌商店没有返回此商品,请检查后台是否已创建并启用:" + payStr);
+                    ShowPayBusyHint();
                 }
             }
             else
             {
-                Debug.Log("没有进来购买链接,直接跳出！");
+                Debug.LogWarning("谷歌支付未初始化成功,无法购买 isInitializing = " + isInitializing);
+                ShowPayBusyHint();
+
+                //之前初始化失败的,重新初始化一次,玩家稍后可再次点击
+                if (!isInitializing)
+                {
+                    InitPurchasing();
+                }
             }
         }
         catch(Exception ex) {
@@ -107,59 +136,12 @@ public class GooglePay : MonoBehaviour, IStoreListener
     }
 
 
-    //购买实际效果
-    public void BuyProduct_Test()
+    //提示玩家稍后再支付
+    private void ShowPayBusyHint()
     {
-        Debug.Log("点击购买道具链接...");
-        if (IsInitialized())
-        {
-            Debug.Log("点击购买道具链接22222...");
-            Product produdt = mStoreController.products.WithID(consumeable_1);
-            if (produdt != null && produdt.availableToPurchase)
-            {
-                Debug.Log("点击购买道具链接33333...");
-                mStoreController.InitiatePurchase(produdt);
-                Debug.Log("ssss = " + produdt.metadata.localizedPrice);
-                Debug.Log("发送购买消息...");
-            }
-            else
-            {
-                Debug.Log("fail");
-            }
-        }
-        else
-        {
-            Debug.Log("没有进来购买链接,直接跳出！");
-        }
+        string langStrHint = LanguageManager.Instance.LoadLocalizationHint("hint_31");
+        Game_PublicClassVar.Get_function_UI.GameGirdHint_Front(langStrHint);
     }
-
-
-    //购买实际效果
-    public void BuyProduct_Test_2()
-    {
-        Debug.Log("点击购买道具链接...");
-        if (IsInitialized())
-        {
-            Debug.Log("点击购买道具链接22222...");
-            Product produdt = mStoreController.products.WithID(consumeable_2);
-            if (produdt != null && produdt.availableToPurchase)
-            {
-                Debug.Log("点击购买道具链接33333...");
-                mStoreController.InitiatePurchase(produdt);
-                Debug.Log("ssss = " + produdt.metadata.localizedPrice);
-                Debug.Log("发送购买消息...");
-            }
-            else
-            {
-                Debug.Log("fail");
-            }
-        }
-        else
-        {
-            Debug.Log("没有进来购买链接,直接跳出！");
-        }
-    }
-
 
 
     //恢复购买
@@ -195,16 +177,25 @@ public class GooglePay : MonoBehaviour, IStoreListener
         Debug.Log("初始化变量值...." + controller.products.all);
         mStoreController = controller;
         mExtensionProvider = extensions;
+        isInitializing = false;
+
+        foreach (Product product in controller.products.all)
+        {
+            Debug.Log("谷歌商品:" + product.definition.id + " 可购买:" + product.availableToPurchase + " 价格:" + product.metadata.localizedPriceString);
+        }
     }
 
     //初始化失败
     public void OnInitializeFailed(InitializationFailureReason error)
     {
-        Debug.Log("初始化失败了：" + error);
+        OnInitializeFailed(error, null);
     }
 
+    //新版IAP只会回调这个带message的接口
     public void OnInitializeFailed(InitializationFailureReason error, string message)
     {
+        isInitializing = false;
+        Debug.LogWarning("谷歌支付初始化失败：" + error + " " + message);
     }
 
     //购买失败
@@ -215,80 +206,173 @@ public class GooglePay : MonoBehaviour, IStoreListener
     }
 
 
-    //购买成功和恢复成功的回调，可以根据id的不同进行不同的操作
+    //购买成功的回调,之前没有到账的订单在初始化后也会再次回调
+    //这里先不完成订单,等服务器验证并发完钻石后再完成;一直没有完成的订单谷歌会自动退款
     public PurchaseProcessingResult ProcessPurchase(PurchaseEventArgs e)
     {
-        //if (string.Equals(e.purchasedProduct.definition.id, consumeable, System.StringComparison.Ordinal))
-        //{
-        //获取商品的描述信息，标题，价格，带单位的（￥，$等等）
-        //这一步一般可以放在初始化完成的回调里，用于刷新你的相关UI
-        Debug.Log("price:" + e.purchasedProduct.metadata.localizedPriceString);
-        Debug.Log(e.purchasedProduct.metadata.localizedTitle + e.purchasedProduct.metadata.localizedDescription);       //打印说明
+        //充值界面已经关闭,下次打开时谷歌会再次回调
+        if (this == null)
+            return PurchaseProcessingResult.Pending;
 
-        //交易号
-        Debug.Log("storeSpecificId:" + e.purchasedProduct.definition.storeSpecificId);          //pay_1
+        Product product = e.purchasedProduct;
+        Debug.Log("谷歌付款成功,等待服务器验证:" + product.definition.id + " " + product.metadata.localizedPriceString);
 
-        //回执单  
-        Debug.Log("receipt:" + e.purchasedProduct.receipt);
-
-        //商品的id号
-        Debug.Log("transactionID:" + e.purchasedProduct.transactionID);     //这里是商品的id号
-
-        Debug.Log("购买成功了！！！！");
-
-        //请求服务器进行效验
-        string zhanghaoID = Game_PublicClassVar.Get_function_DataSet.DataSet_ReadData("ZhangHaoID", "ID", Game_PublicClassVar.Get_wwwSet.RoseID, "RoseData");
-        //参数：协议号,账号ID,平台ID,交易金额,交易状态,google订单id,google回执验证码
-        string huizhiStr = e.purchasedProduct.receipt;
-        int start = huizhiStr.IndexOf("purchaseToken") + 22;
-        int end = huizhiStr.IndexOf("signature") - 10;
-
-        Debug.Log("start = " + start + "end = " + end);
-
-        string tokenStr = huizhiStr.Substring(start, end - start);
-
-
-        //测试解析
-        //string xinxi = e.purchasedProduct.receipt;
-        //Receipt_Google rt = JsonConvert.DeserializeObject<Receipt_Google>(xinxi);
-        //Debug.Log("rt.purchaseToken = " + rt.purchaseToken);
-
-
-        string sendStr = "GooglePay," + zhanghaoID + "," + "4" + "," + "0"+ "," + "1" + "," + e.purchasedProduct.definition.storeSpecificId + "," + tokenStr;
-        Debug.Log("sendStr = " + sendStr);
-        this.GetComponent<GamePayLinkServer>().SendToServer(sendStr);
-
-        /*
-
-        //这里是获取订单号，用于存储到自己的服务器，以及恢复购买时的对比
-#if UNITY_ANDROID || UNITY_IOS || UNITY_STANDALONE_OSX
-        // Get a reference to IAppleConfiguration during IAP initialization.
-        var appleConfig = builder.Configure<IAppleConfiguration>();
-        var receiptData = System.Convert.FromBase64String(appleConfig.appReceipt);
-        AppleReceipt receipt = new AppleValidator(AppleTangle.Data()).Validate(receiptData);
-
-        Debug.Log(receipt.bundleID);
-        Debug.Log(receipt.receiptCreationDate);
-        foreach (AppleInAppPurchaseReceipt productReceipt in receipt.inAppPurchaseReceipts)
+        try
         {
-            Debug.Log("订单号：" + productReceipt.originalTransactionIdentifier);
+            PendingOrder order = CreatePendingOrder(product);
+            pendingOrders[product.definition.id] = order;
+            this.GetComponent<GamePayLinkServer>().SendToServer(order.sendStr);
         }
-#endif
-*/
-        //}
-        return PurchaseProcessingResult.Complete;
-
+        catch (Exception ex)
+        {
+            Debug.LogWarning("读取谷歌订单报错:" + ex);
+        }
+        return PurchaseProcessingResult.Pending;
     }
 
 
-    public class Receipt_Google
+    //重新提交所有没有到账的订单
+    public void SendAllPending()
     {
-        /// <summary>
-        /// 
-        /// </summary>
-        public string orderId { get; set; }
-        /// <summary>
-        public string purchaseToken { get; set; }
+        resendTimeSum = 0;
+        foreach (PendingOrder order in pendingOrders.Values)
+        {
+            this.GetComponent<GamePayLinkServer>().SendToServer(order.sendStr);
+        }
+    }
 
+
+    //取出谷歌的订单内容和签名,用于服务器验证
+    private PendingOrder CreatePendingOrder(Product product)
+    {
+        JObject payload = JObject.Parse((string)JObject.Parse(product.receipt)["Payload"]);
+        string orderJson = (string)payload["json"];     //签名对应的是原文,不能重新生成
+        string signature = (string)payload["signature"];
+        string orderBase64 = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(orderJson));
+        string zhanghaoID = Game_PublicClassVar.Get_function_DataSet.DataSet_ReadData("ZhangHaoID", "ID", Game_PublicClassVar.Get_wwwSet.RoseID, "RoseData");
+
+        PendingOrder order = new PendingOrder();
+        order.product = product;
+        order.orderID = (string)JObject.Parse(orderJson)["orderId"];
+        //参数：协议号,账号ID,平台ID,交易金额,交易状态,商品ID,订单内容(Base64),谷歌签名
+        order.sendStr = "GooglePay," + zhanghaoID + ",4,0,1," + product.definition.id + "," + orderBase64 + "," + signature;
+        return order;
+    }
+
+
+    //服务器验证通过,发放钻石
+    public void OnServerSuccess(string productID, string orderID)
+    {
+        if (!IsGranted(orderID))
+        {
+            string payValue = GetPayValue(productID);
+            int oldRmb = Game_PublicClassVar.Get_function_Rose.GetRoseRMB();
+            try
+            {
+                Game_PublicClassVar.Get_game_PositionVar.PayStr = "1;支付成功";
+                Game_PublicClassVar.Get_game_PositionVar.PayDingDanIDNow = orderID;
+                Game_PublicClassVar.Get_function_Rose.GamePay(payValue, orderID);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("谷歌订单发放钻石报错:" + ex);
+            }
+
+            //钻石没有增加,保留订单,之后会重新提交
+            if (Game_PublicClassVar.Get_function_Rose.GetRoseRMB() <= oldRmb)
+            {
+                Debug.LogWarning("谷歌订单钻石没有到账:" + orderID);
+                return;
+            }
+
+            SaveGranted(orderID);
+        }
+
+        this.GetComponent<GamePayLinkServer>().SendToServer("GetPay," + orderID);
+        FinishPending(productID, orderID);
+    }
+
+
+    //服务器返回之前已经发放过,只需要完成订单
+    public void OnServerDone(string productID, string orderID)
+    {
+        FinishPending(productID, orderID);
+    }
+
+
+    //服务器验证失败
+    public void OnServerError(string productID, string error)
+    {
+        Debug.LogWarning("谷歌订单验证失败:" + productID + " " + error);
+        ShowPayBusyHint();
+
+        //服务器临时出错的会继续重发,其他的不再重发
+        if (error != "ServerError" && error != "ErrorSave")
+        {
+            pendingOrders.Remove(productID);
+        }
+    }
+
+
+    //通知谷歌订单已完成,完成后才可以再次购买同一商品
+    private void FinishPending(string productID, string orderID)
+    {
+        PendingOrder order;
+        if (!pendingOrders.TryGetValue(productID, out order))
+            return;
+
+        //重发时可能收到上一笔订单的重复回复,不能把新订单当成已完成
+        if (!string.IsNullOrEmpty(order.orderID) && order.orderID != orderID)
+            return;
+
+        pendingOrders.Remove(productID);
+        mStoreController.ConfirmPendingPurchase(order.product);
+        Debug.Log("谷歌订单完成:" + productID + " " + orderID);
+    }
+
+
+    private bool IsGranted(string orderID)
+    {
+        return Array.IndexOf(PlayerPrefs.GetString(GrantedKey).Split(';'), orderID) >= 0;
+    }
+
+
+    //只保留最近50个订单
+    private void SaveGranted(string orderID)
+    {
+        List<string> orderList = new List<string>(PlayerPrefs.GetString(GrantedKey).Split(';'));
+        orderList.Add(orderID);
+        if (orderList.Count > 50)
+        {
+            orderList.RemoveRange(0, orderList.Count - 50);
+        }
+        PlayerPrefs.SetString(GrantedKey, string.Join(";", orderList.ToArray()));
+        PlayerPrefs.Save();
+    }
+
+
+    //商品ID对应的充值档位
+    private string GetPayValue(string productID)
+    {
+        switch (productID)
+        {
+            case "pay_1":
+                return "6";
+            case "pay_2":
+                return "30";
+            case "pay_3":
+                return "50";
+            case "pay_4":
+                return "98";
+            case "pay_5":
+                return "198";
+            case "pay_6":
+                return "298";
+            case "pay_7":
+                return "488";
+            case "pay_8":
+                return "648";
+        }
+        return "0";
     }
 }

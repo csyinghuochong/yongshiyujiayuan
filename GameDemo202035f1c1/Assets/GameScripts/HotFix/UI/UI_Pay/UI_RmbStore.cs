@@ -744,6 +744,12 @@ public class UI_RmbStore : MonoBehaviour {
 
 
     public void Btn_ChaXun() {
+        //谷歌订单重新提交给服务器验证
+        if (IfGooglePlay)
+        {
+            this.GetComponent<GooglePay>().SendAllPending();
+        }
+
         if (!buyQueryStatus)
         {
             this.GetComponent<GamePayLinkServer>().QueDingDan();
