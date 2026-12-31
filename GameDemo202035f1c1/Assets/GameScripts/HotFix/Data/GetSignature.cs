@@ -117,6 +117,12 @@ public class GetSignature : MonoBehaviour
 
         Debug.Log("unity: ChannelId " + ChannelId);
 
+#if Hume && UNITY_ANDROID
+        if (Application.platform == RuntimePlatform.Android)
+        {
+            Debug.Log($"[Hume] 渠道号='{HumeSDK.Channel}'，SDK 版本='{HumeSDK.Version}'");
+        }
+#endif
     }
 
     public void SetChannelID( string channel_id )
