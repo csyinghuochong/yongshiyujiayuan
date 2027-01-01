@@ -210,6 +210,13 @@ public class UI_OpenCreateRose : MonoBehaviour {
         Obj_GanXieBtn.SetActive(false);
         Obj_CreateRose.SetActive(true);
 
+#if DouYin && UNITY_ANDROID
+        if (Application.platform == RuntimePlatform.Android)
+        {
+            Debug.Log($"[Hume] 渠道号='{HumeSDK.Channel}'，SDK 版本='{HumeSDK.Version}'");
+        }
+#endif
+
         if (EventHandle.IsQudaoPackage())
         {
             //渠道的检测放在用户点击获取权限之后

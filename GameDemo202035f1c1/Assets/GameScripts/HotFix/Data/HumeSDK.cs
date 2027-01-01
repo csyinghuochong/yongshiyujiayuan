@@ -26,7 +26,7 @@ public static class HumeSDK
 
     private static void ReadIfNeeded()
     {
-#if Hume && UNITY_ANDROID
+#if DouYin && UNITY_ANDROID
         if (_channel != null)
             return;
 
