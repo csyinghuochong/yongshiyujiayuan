@@ -3,6 +3,11 @@ apply plugin: 'com.android.library'
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
+    // AppConvert (OceanEngine) needs the Kotlin runtime; a local aar does not bring it in.
+    // Only added when the aar is packed (DouYin builds, see OceanEngineBuildFilter.cs).
+    if (!fileTree(dir: 'libs', include: ['AppConvert*.aar']).isEmpty()) {
+        implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.6.21'
+    }
 **DEPS**}
 
 android {

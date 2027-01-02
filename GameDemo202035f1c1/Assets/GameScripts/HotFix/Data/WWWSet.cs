@@ -1265,6 +1265,12 @@ public class WWWSet:MonoBehaviour{
                             //存储文件
                             Game_PublicClassVar.Get_function_DataSet.DataSet_SetXml("RoseData");
                             Game_PublicClassVar.Get_function_DataSet.DataSet_SetXml("RoseConfig");
+
+                            //巨量引擎:上报注册和创建角色
+                            if (CreateRoseStatus)
+                            {
+                                OceanEngineReport.OnCreateRole(zhangHaoID);
+                            }
                         }
                         catch (Exception ex)
                         {

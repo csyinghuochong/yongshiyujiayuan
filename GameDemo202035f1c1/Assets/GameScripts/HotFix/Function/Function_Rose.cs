@@ -15631,6 +15631,12 @@ public class Function_Rose {
 				Debug.Log("充值报错！");
 			}
 
+#if DouYin && UNITY_ANDROID
+			//巨量引擎:上报付费
+			string convertPayType = Game_PublicClassVar.Get_function_DataSet.DataSet_ReadData("PayType", "ID", Game_PublicClassVar.Get_wwwSet.RoseID, "RoseConfig");
+			OceanEngineReport.OnPurchase(rmbDingDan, nowRmbPay, convertPayType == "2" ? "wechat" : "alipay");
+#endif
+
 			rmbToZuanShiValue = 0;
 
             //更新通用界面显示

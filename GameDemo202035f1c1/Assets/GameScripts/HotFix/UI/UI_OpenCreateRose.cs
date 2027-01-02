@@ -214,6 +214,7 @@ public class UI_OpenCreateRose : MonoBehaviour {
         if (Application.platform == RuntimePlatform.Android)
         {
             Debug.Log($"[Hume] 渠道号='{HumeSDK.Channel}'，SDK 版本='{HumeSDK.Version}'");
+            OceanEngineReport.LogStatus();
         }
 #endif
 

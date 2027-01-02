@@ -104,6 +104,9 @@ public class Init : MonoBehaviour
 
     public void StartPatch()
     {
+        // 走到这里时用户已同意隐私协议，尽早初始化，避免更新资源时流失的用户漏报激活
+        OceanEngineSDK.Init();
+
         StartCoroutine(Patch());
     }
 
