@@ -1267,10 +1267,11 @@ public class WWWSet:MonoBehaviour{
                             Game_PublicClassVar.Get_function_DataSet.DataSet_SetXml("RoseConfig");
 
                             //巨量引擎:上报注册和创建角色
-                            if (CreateRoseStatus)
-                            {
-                                OceanEngineReport.OnCreateRole(zhangHaoID);
-                            }
+                            // 巨量引擎数据上报暂不使用，先注释，需要时恢复
+                            // if (CreateRoseStatus)
+                            // {
+                                // OceanEngineReport.OnCreateRole(zhangHaoID);
+                            // }
                         }
                         catch (Exception ex)
                         {

@@ -15633,8 +15633,9 @@ public class Function_Rose {
 
 #if DouYin && UNITY_ANDROID
 			//巨量引擎:上报付费
-			string convertPayType = Game_PublicClassVar.Get_function_DataSet.DataSet_ReadData("PayType", "ID", Game_PublicClassVar.Get_wwwSet.RoseID, "RoseConfig");
-			OceanEngineReport.OnPurchase(rmbDingDan, nowRmbPay, convertPayType == "2" ? "wechat" : "alipay");
+			// 巨量引擎数据上报暂不使用，先注释，需要时恢复
+			// string convertPayType = Game_PublicClassVar.Get_function_DataSet.DataSet_ReadData("PayType", "ID", Game_PublicClassVar.Get_wwwSet.RoseID, "RoseConfig");
+			// OceanEngineReport.OnPurchase(rmbDingDan, nowRmbPay, convertPayType == "2" ? "wechat" : "alipay");
 #endif
 
 			rmbToZuanShiValue = 0;
